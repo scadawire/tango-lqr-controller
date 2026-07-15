@@ -44,6 +44,15 @@ import os
 import json
 from json import JSONDecodeError
 from threading import Thread
+# The control math is on tiny matrices, so numpy/scipy need no BLAS thread pool. Left at its
+# default the pool is sized to the cpu count (dozens of threads on a big host), which together with
+# the tango and omniORB threads overruns the device server's process TasksMax and kills it at start
+# with "Resource temporarily unavailable". Cap the pools to one thread before numpy is imported.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
+os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 import numpy as np
 from scipy.linalg import solve_continuous_are
 
