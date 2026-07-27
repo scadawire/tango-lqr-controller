@@ -270,9 +270,18 @@ class LqrController(Device, metaclass=DeviceMeta):
         self.info_stream("LQR gain K:\n%s", str(self.K))
         if self.stateTargetInitial != "":
             self.__stateTarget = [float(v) for v in json.loads(self.stateTargetInitial)]
+        self.applyInitialProperties()
         self.load_state()
         Thread(target=self.regulateLoop).start()
         self.set_state(DevState.ON)
+
+    def applyInitialProperties(self):
+        # the properties of the device are what it starts from - a saved state only overrides
+        # them afterwards. without this a device that has no state file yet ignores its whole
+        # configuration and stays at the class defaults, disabled, so it never regulates at all
+        if self.stateTargetInitial != "":
+            self.__stateTarget = [float(v) for v in json.loads(self.stateTargetInitial)]
+        self.__enabled = self.enabledInitial
 
     def save_state(self):
         state = {

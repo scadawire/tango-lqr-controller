@@ -393,6 +393,18 @@ def test_save_and_load_state():
     s2.cleanup()
 
 
+def test_initial_properties_seed_a_device_without_state_file():
+    print("\n-- initial properties seed a device that has no state file --")
+    s = State()
+    s.STATE_FILE = s.STATE_FILE + ".does-not-exist"
+    s.stateTargetInitial = "[37.0, 0.0]"
+    s.enabledInitial = True
+    LqrController.applyInitialProperties(s)
+    LqrController.load_state(s)  # nothing to restore, and it must not undo the properties
+    assert_equal("target taken from the property", getattr(s, "_LqrController__stateTarget"), [37.0, 0.0])
+    assert_equal("enabled taken from the property", getattr(s, "_LqrController__enabled"), True)
+
+
 def test_load_state_missing_file():
     print("\n-- load_state: missing file is a no-op --")
     s = State()
@@ -447,6 +459,7 @@ def main():
         test_regulate_updates_last_changed()
         test_mimo_gain_and_control()
         test_save_and_load_state()
+        test_initial_properties_seed_a_device_without_state_file()
         test_load_state_missing_file()
         test_target_and_enabled_accessors()
     except Exception:
